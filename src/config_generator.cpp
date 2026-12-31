@@ -6,37 +6,54 @@
 
 namespace {
 
-bool writeJson(const std::filesystem::path &path, const nlohmann::json &value) {
-    std::error_code ec;
-    std::filesystem::create_directories(path.parent_path(), ec);
-    if (ec) {
-        std::cerr << "Failed to create " << path.parent_path() << ": " << ec.message() << '\n';
+bool writeJson(
+    const std::filesystem::path& path,
+    const nlohmann::json& value
+) {
+    std::ofstream file(path);
+
+    if (!file) {
+        std::cerr << "Failed to open: " << path << '\n';
         return false;
     }
 
-    std::ofstream stream(path, std::ios::binary | std::ios::trunc);
-    if (!stream) {
-        std::cerr << "Failed to open " << path << '\n';
-        return false;
-    }
+    file << value.dump(4) << '\n';
 
-    stream << value.dump(2) << '\n';
-    return stream.good();
+    return static_cast<bool>(file);
 }
 
-} // namespace
+}
 
-int main(int argc, char **argv) {
+int main(int argc, char** argv) {
     if (argc != 2) {
-        std::cerr << "Usage: levi_config_generator <output-config-dir>\n";
+        std::cerr << "Usage: config_generator <output_directory>\n";
         return 2;
     }
 
     const std::filesystem::path outputDir = argv[1];
-    if (!writeJson(outputDir / "config.json", clange_me::makeDefaultConfigJson()))
+
+    std::error_code ec;
+    std::filesystem::create_directories(outputDir, ec);
+
+    if (ec) {
+        std::cerr << "Failed to create output directory: "
+                  << ec.message() << '\n';
         return 1;
-    if (!writeJson(outputDir / "config.schema.json", clange_me::makeConfigSchemaJson()))
+    }
+
+    if (!writeJson(
+        outputDir / "config.json",
+        distant_bedrock::makeDefaultConfigJson()
+    )) {
         return 1;
+    }
+
+    if (!writeJson(
+        outputDir / "config.schema.json",
+        distant_bedrock::makeConfigSchemaJson()
+    )) {
+        return 1;
+    }
 
     return 0;
 }
