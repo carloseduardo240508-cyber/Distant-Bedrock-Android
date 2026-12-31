@@ -1,71 +1,80 @@
 #include "mod/MyMod.h"
 
 #include <filesystem>
-
 #include <pl/Mod.hpp>
 
-namespace clange_me {
+namespace distant_bedrock {
 
-ClangeMeMod &ClangeMeMod::instance() {
-    static ClangeMeMod instance;
+DistantBedrockMod& DistantBedrockMod::instance() {
+    static DistantBedrockMod instance;
     return instance;
 }
 
-ClangeMeMod::ClangeMeMod() : mSelf(*ll::mod::NativeMod::current()) {}
+DistantBedrockMod::DistantBedrockMod()
+    : mSelf(*ll::mod::NativeMod::current()) {}
 
-bool ClangeMeMod::load() {
-    auto &self = getSelf();
-    self.getLogger().debug("Loading...");
+bool DistantBedrockMod::load() {
+    auto& self = getSelf();
+
+    self.getLogger().debug("Loading Distant Bedrock...");
 
     std::error_code ec;
+
     std::filesystem::create_directories(self.getDataDir(), ec);
+
     if (ec) {
-        self.getLogger().error("Failed to create data directory {}: {}", self.getDataDir().string(),
-                               ec.message());
+        self.getLogger().error("Failed to create data directory: {}", ec.message());
         return false;
     }
 
     std::filesystem::create_directories(self.getConfigDir(), ec);
+
     if (ec) {
-        self.getLogger().error("Failed to create config directory {}: {}",
-                               self.getConfigDir().string(), ec.message());
+        self.getLogger().error("Failed to create config directory: {}", ec.message());
         return false;
     }
 
     mConfigFile.emplace();
+
     if (!mConfigFile->load()) {
-        self.getLogger().warn("Failed to load typed config");
+        self.getLogger().error("Failed to load configuration.");
         return false;
     }
+
     mConfig = mConfigFile->value();
 
-    self.getLogger().info("Loaded {} from {}", self.getName(), self.getModDir().string());
+    self.getLogger().info(
+        "Distant Bedrock loaded from {}",
+        self.getModDir().string()
+    );
+
     return true;
 }
 
-bool ClangeMeMod::enable() {
-    auto &self = getSelf();
-    self.getLogger().debug("Enabling...");
+bool DistantBedrockMod::enable() {
+    auto& self = getSelf();
+
+    self.getLogger().debug("Enabling Distant Bedrock...");
+
     if (!mConfig.enabled) {
-        self.getLogger().info("clange_me is disabled by config");
+        self.getLogger().info("Distant Bedrock is disabled by config.");
         return true;
     }
 
-    self.getLogger().info("Config message: {}", mConfig.message);
+    self.getLogger().info("Configuration loaded successfully.");
+
     return true;
 }
 
-bool ClangeMeMod::disable() {
-    getSelf().getLogger().debug("Disabling...");
-    // Undo enable-time state here.
+bool DistantBedrockMod::disable() {
+    getSelf().getLogger().debug("Disabling Distant Bedrock...");
     return true;
 }
 
-bool ClangeMeMod::unload() {
-    getSelf().getLogger().debug("Unloading...");
-    // Release load-time resources here.
+bool DistantBedrockMod::unload() {
+    getSelf().getLogger().debug("Unloading Distant Bedrock...");
     mConfigFile.reset();
     return true;
 }
 
-} // namespace clange_me
+}
